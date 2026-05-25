@@ -81,16 +81,16 @@ function safeRealpath(path: string): string {
 
 function resolveWorkspaceReadPath(cwd: string, rawPath: string): { resolvedPath: string; error?: string } {
   const workspacePath = safeRealpath(cwd);
-  const resolvedPath = resolvePreviewPath(cwd, rawPath);
-
-  if (!isWithinWorkspace(workspacePath, resolvedPath)) {
-    return {
-      resolvedPath,
-      error: "Preview unavailable because the target path is outside the current workspace.",
-    };
-  }
+  const resolvedPath = resolvePreviewPath(workspacePath, rawPath);
 
   if (!existsSync(resolvedPath)) {
+    if (!isWithinWorkspace(workspacePath, resolvedPath)) {
+      return {
+        resolvedPath,
+        error: "Preview unavailable because the target path is outside the current workspace.",
+      };
+    }
+
     return { resolvedPath };
   }
 
